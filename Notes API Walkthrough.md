@@ -86,4 +86,32 @@ You should see something like the following:
       create      test/controllers/notes_controller_test.rb
 ```
 
+Now running `rake routes` again, we'll see the following:
 
+```bash
+$ rake routes
+Prefix Verb   URI Pattern          Controller#Action
+ notes GET    /notes(.:format)     notes#index
+       POST   /notes(.:format)     notes#create
+  note GET    /notes/:id(.:format) notes#show
+       PATCH  /notes/:id(.:format) notes#update
+       PUT    /notes/:id(.:format) notes#update
+       DELETE /notes/:id(.:format) notes#destroy
+```
+
+The scaffolding process created some SQL to generate some tables in our database for us. Before we proceed, we must tell Rails to actually run those SQL commands against the database to create the tables:
+
+```bash
+$ rake db:migrate
+
+== 20140913120220 CreateNotes: migrating ======================================
+-- create_table(:notes)
+   -> 0.0010s
+== 20140913120220 CreateNotes: migrated (0.0011s) =============================
+```
+
+Run our server: `$ rails server` and navigate to `http://localhost:3000/notes` again. Your output will look like this:
+
+```json
+[]
+```
