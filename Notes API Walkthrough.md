@@ -1,4 +1,4 @@
-In this walkthrough, we'll use Ruby and a trimmed-down version of Rails called Rails-API to help us quickly assemble a Note-taking API.
+In this walkthrough, we'll use Ruby and a trimmed-down version of Rails called Rails-API to help us quickly assemble a very simple Note-taking API.
 
 ### What are we building?
 
@@ -17,14 +17,16 @@ Requirements in hand, let's get started.
 $ rails-api new notes
 ```
 
-Once the application have been generated and the gem dependencies have been downloaded and installed, go into your `notes` directory and list out the contents of the `app` folder.
+> Go into your `notes` directory. Using your favorite text editor, open the `Gemfile` file and add the following at the bottom: `gem 'active_model_serializers'`. This _gem_ will help us control the amount of information our API outputs later on. Run `bundle install` from your application's directory.
+
+Once the application have been generated and all the gem dependencies have been downloaded and installed, list out the contents of the `notes` folder which should look something like this:
 
 ```bash
-$ cd notes/app
-$ ls
+$ ls 
+Gemfile      Gemfile.lock README.rdoc  Rakefile     app          bin          config       config.ru    db           lib          log          public
 ```
 
-You'll notice the following four directories: `assets`, `controllers`, `mailers`, `models`. If you're familiar with Rails or any modern server side MVC framework, you might notice the absence of a `views` folder. This is because an API application always returns raw data to its consumers. It is the job of the consumer to render the data in a meaningful way to the end user.
+> If you're familiar with Rails or any modern server side MVC framework, you might notice the absence of the `app/views` folder. This is because an API application always returns raw data to its consumers. It is the job of the consumer to render the data in a meaningful way to the end user.
 
 ### Start with Routes
 
@@ -53,7 +55,7 @@ edit_note GET    /notes/:id/edit(.:format) notes#edit
 While we're moving in the right direction with our API, there are a number of things that are not quite right here:
 
 1. If you're familiar with Rails, you'll notice that the routes for showing a form for creating and editing of notes is listed (i.e. `GET /notes/new` and `GET /notes/:id/edit`). It is the job of the consumer to handle user interfaces.
-2. Run the server using `rails server` and navigate to `http://localhost:3000/notes`. You should see a `uninitialized constant NotesController` error. This is rails telling us that although we've configured some routing, we're missing parts of the implementation.
+2. Run the server using `rails server` and navigate to `http://localhost:3000/notes`. You should see a `uninitialized constant NotesController` error. This is Rails telling us that although we've configured some routing, we're missing parts of the implementation.
 
 Let's take a step back.
 
@@ -73,17 +75,14 @@ You should see something like the following:
 
 ```bash
       invoke  active_record
-      create    db/migrate/20140913120220_create_notes.rb
+      create    db/migrate/20140913153118_create_notes.rb
       create    app/models/note.rb
-      invoke    test_unit
-      create      test/models/note_test.rb
-      create      test/fixtures/notes.yml
       invoke  api_resource_route
        route    resources :notes, except: [:new, :edit]
+      create  app/serializers/note_serializer.rb
       invoke  scaffold_controller
       create    app/controllers/notes_controller.rb
-      invoke    test_unit
-      create      test/controllers/notes_controller_test.rb
+      invoke    serializer
 ```
 
 Now running `rake routes` again, we'll see the following:
@@ -202,4 +201,110 @@ And finally, `the response body`:
 
 ```json
 []
+```
+
+### Using our API
+
+We'll continue using `curl` on the command line to interact with our API but at this point you could potentially create a graphical interface using web technology (HTML/CSS/JS), mobile SDKs (iOS, Android, Windows Mobile, etc) or anything that can talk `HTTP`.
+
+Before we do however, we need to make some changes to our `NotesController` for it to allow the submission of certain fields we want to process. Open up `app/controllers/notes_controller.rb` in your favorite editor and update the following methods:
+
+From:
+
+```ruby
+  def create
+    @note = Note.new(params)
+    ...
+  end
+```
+
+To:
+
+```ruby
+  def create
+    @note = Note.new(note_params)
+    ...
+  end
+```
+
+From:
+
+```ruby
+  def update
+    @note = Note.find(params)
+    ...
+  end
+```
+
+To: 
+
+```ruby
+  def update
+    @note = Note.find(note_params)
+    ...
+  end
+```
+
+Lastly, add the following keyword and method to the `NoteController` class:
+
+```ruby
+  private
+
+  def note_params
+    params.require(:note).permit(:title, :age)
+  end
+```
+
+Run the server:
+
+```bash
+$ rails server
+```
+
+Now we're ready to make use of our API.
+
+#### Creating a note
+
+```bash
+$ curl -i -X POST -d "note[title]=Bing is cool but...&note[body]=I still prefer Google" localhost:3000/notes
+
+HTTP/1.1 201 Created
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 1; mode=block
+X-Content-Type-Options: nosniff
+Location: http://localhost:3000/notes/13
+Content-Type: application/json; charset=utf-8
+Etag: "35e2a6f5d03be773d187f4238a753e99"
+Cache-Control: max-age=0, private, must-revalidate
+X-Request-Id: dea35b3f-f38d-4ab1-b38a-76580023cb9c
+X-Runtime: 0.004255
+Server: WEBrick/1.3.1 (Ruby/2.1.2/2014-05-08)
+Date: Sat, 13 Sep 2014 17:31:16 GMT
+Content-Length: 150
+Connection: Keep-Alive
+
+{"id":13,"title":"Bing is cool but...","body":"I still prefer Google","created_at":"2014-09-13T17:31:16.893Z","updated_at":"2014-09-13T17:31:16.893Z"}
+```
+
+#### Create another note
+
+```bash
+$ curl -i -X POST -d "note[title]=Code(Her) Conference Rocks&note[body]=OMG\! So much fun\!" localhost:3000/notes
+
+HTTP/1.1 201 Created
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 1; mode=block
+X-Content-Type-Options: nosniff
+Location: http://localhost:3000/notes/14
+Content-Type: application/json; charset=utf-8
+Etag: "4175f9fc97acbdb23f4509b43729ee7f"
+Cache-Control: max-age=0, private, must-revalidate
+X-Request-Id: b533e81f-9246-4ba9-b792-625a317e0538
+X-Runtime: 0.003734
+Server: WEBrick/1.3.1 (Ruby/2.1.2/2014-05-08)
+Date: Sat, 13 Sep 2014 17:32:13 GMT
+Content-Length: 153
+Connection: Keep-Alive
+
+{"id":14,"title":"Code(Her) Conference Rocks","body":"OMG! So much fun!","created_at":"2014-09-13T17:32:13.598Z","updated_at":"2014-09-13T17:32:13.598Z"}
 ```
