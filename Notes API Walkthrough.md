@@ -157,7 +157,7 @@ $ curl -v http://localhost:3000/notes
 []
 ```
 
-Disregard the first part with the "*"s in front. Look at the part with the ">" we see:
+Look at the part with the ">" we see:
 
 ```bash
 > GET /notes HTTP/1.1
@@ -172,3 +172,34 @@ Let's break this down:
 * `> User-Agent: curl/7.30.0`: How the *client* identifies itself to the server. `cURL` is the command line client we used to make the request. When you use a browser like Chrome, Safari or Firefox, they will each identify themselves as those user agents.
 * `> Host: localhost:3000`: This is the address of the server we're sending the request to. In this case, `localhost` means our own computer and the `:3000` part is the port our API is running under.
 * `> Accept: */*`: Tells the server that we will accept a `response` of any type. More on that later.
+
+In our output, the server's response is delineated with "<" symbols:
+
+```bash
+< HTTP/1.1 200 OK
+< X-Frame-Options: SAMEORIGIN
+< X-Xss-Protection: 1; mode=block
+< X-Content-Type-Options: nosniff
+< Content-Type: application/json; charset=utf-8
+< Etag: "d751713988987e9331980363e24189ce"
+< Cache-Control: max-age=0, private, must-revalidate
+< X-Request-Id: 68e8891d-6adf-4dd7-85d7-db888b94bf69
+< X-Runtime: 0.001713
+* Server WEBrick/1.3.1 (Ruby/2.1.2/2014-05-08) is not blacklisted
+< Server: WEBrick/1.3.1 (Ruby/2.1.2/2014-05-08)
+< Date: Sat, 13 Sep 2014 14:36:38 GMT
+< Content-Length: 2
+< Connection: Keep-Alive
+<
+```
+
+Let's focus on the interesting bits:
+
+* `< HTTP/1.1 200 OK`: Indicates that the server successfully processed our request and returns an `HTTP Status Code 200`
+* `< Content-Type: application/json; charset=utf-8`: The type of content the server has decided to return to us `application/json`. 
+
+And finally, `the response body`:
+
+```json
+[]
+```
