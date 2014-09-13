@@ -1,7 +1,5 @@
 You should have Ruby, Rails, Bundler and Git installed after this setup. You are expected to have some familiarity with the command line.
 
-You can use Rails Installer to get all of those components installed as part of one package or you can install them individually.
-
 ### Individually
 * Ruby: Download version 1.9.3 or above from https://www.ruby-lang.org/en/downloads/
 * Bundler: A dependency manager for Ruby. After installing Ruby, on the command line, enter `gem install bundler`
@@ -15,6 +13,8 @@ You can use Rails Installer to get all of those components installed as part of 
 * Run `gem install rails-api`
 
 ### Using Rails Installer
+You can use Rails Installer to get all of those components installed as part of one package or you can install them individually.
+
 * Head over to http://railsinstaller.org and download the appropriate package for your OS
 
 ### Test Your Setup
