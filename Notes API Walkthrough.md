@@ -231,8 +231,12 @@ From:
 
 ```ruby
   def update
-    @note = Note.find(params)
-    ...
+    @note = Note.find(params[:id])
+    if @note.update(params[:note])
+      head :no_content
+    else
+      render json: @note.errors, status: :unprocessable_entity
+    end
   end
 ```
 
@@ -240,8 +244,13 @@ To:
 
 ```ruby
   def update
-    @note = Note.find(note_params)
-    ...
+    @note = Note.find(params[:id])
+
+    if @note.update(note_params)
+      head :no_content
+    else
+      render json: @note.errors, status: :unprocessable_entity
+    end
   end
 ```
 
@@ -286,6 +295,8 @@ Connection: Keep-Alive
 {"id":13,"title":"Bing is cool but...","body":"I still prefer Google","created_at":"2014-09-13T17:31:16.893Z","updated_at":"2014-09-13T17:31:16.893Z"}
 ```
 
+Note the response status code of `201 Created` and the JSON response body.
+
 #### Create another note
 
 ```bash
@@ -307,4 +318,69 @@ Content-Length: 153
 Connection: Keep-Alive
 
 {"id":14,"title":"Code(Her) Conference Rocks","body":"OMG! So much fun!","created_at":"2014-09-13T17:32:13.598Z","updated_at":"2014-09-13T17:32:13.598Z"}
+```
+
+#### Retrieve list of notes
+
+```bash
+$ curl -i -X GET localhost:3000/notes
+
+HTTP/1.1 200 OK
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 1; mode=block
+X-Content-Type-Options: nosniff
+Content-Type: application/json; charset=utf-8
+Etag: "1afbf65943ecdd9dd42435039282dcf3"
+Cache-Control: max-age=0, private, must-revalidate
+X-Request-Id: ca2fb039-ebf5-4c96-8783-7270ba7a22cd
+X-Runtime: 0.002164
+Server: WEBrick/1.3.1 (Ruby/2.1.2/2014-05-08)
+Date: Sat, 13 Sep 2014 17:34:54 GMT
+Content-Length: 306
+Connection: Keep-Alive
+
+[{"id":13,"title":"Bing is cool but...","body":"I still prefer Google","created_at":"2014-09-13T17:31:16.893Z","updated_at":"2014-09-13T17:31:16.893Z"},{"id":14,"title":"Code(Her) Conference Rocks","body":"OMG! So much fun!","created_at":"2014-09-13T17:32:13.598Z","updated_at":"2014-09-13T17:32:13.598Z"}]%
+```
+
+#### Update an existing note
+
+```bash
+$ curl -i -X PATCH -d "note[title]=Google is cool but...&note[body]=I now use Bing" localhost:3000/notes/13
+HTTP/1.1 204 No Content
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 1; mode=block
+X-Content-Type-Options: nosniff
+Cache-Control: no-cache
+X-Request-Id: 2c009766-4a76-4b96-bd6a-206abd6c0419
+X-Runtime: 0.015942
+Server: WEBrick/1.3.1 (Ruby/2.1.2/2014-05-08)
+Date: Sat, 13 Sep 2014 17:41:15 GMT
+Connection: Keep-Alive
+```
+
+Note that there was no response body and that the response status was `204 No Content`.
+
+#### Delete an existing note
+
+```bash
+$curl -i -X DELETE localhost:3000/notes/13
+
+HTTP/1.1 204 No Content
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 1; mode=block
+X-Content-Type-Options: nosniff
+Cache-Control: no-cache
+X-Request-Id: 17512601-fc3d-4bee-b060-35e85e09b7e2
+X-Runtime: 0.003661
+Server: WEBrick/1.3.1 (Ruby/2.1.2/2014-05-08)
+Date: Sat, 13 Sep 2014 17:45:29 GMT
+Connection: Keep-Alive
+```
+
+Note the response code of `204 No Content`. If you were to get a listing of your notes as you did above, you'd find that the response no longer includes note with ID 13:
+
+```bash
+$ curl -X GET localhost:3000/notes
+
+[{"id":14,"title":"Code(Her) Conference Rocks","body":"OMG! So much fun!","created_at":"2014-09-13T17:32:13.598Z","updated_at":"2014-09-13T17:32:13.598Z"}]%
 ```
