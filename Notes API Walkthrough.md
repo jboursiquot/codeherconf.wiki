@@ -384,3 +384,9 @@ $ curl -X GET localhost:3000/notes
 
 [{"id":14,"title":"Code(Her) Conference Rocks","body":"OMG! So much fun!","created_at":"2014-09-13T17:32:13.598Z","updated_at":"2014-09-13T17:32:13.598Z"}]%
 ```
+
+## Where to go from here
+
+* If you like the Ruby Programming Language and want to learn more, check out http://ruby-lang.org
+* If you like the Rails framework and you're interested in learning more about it, check out http://rubyonrails.org
+* If you're already familiar with Rails and want to use it purely to build APIs, check out a free video here http://railscasts.com/episodes/348-the-rails-api-gem. 
