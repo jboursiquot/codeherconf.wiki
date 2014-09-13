@@ -115,3 +115,60 @@ Run our server: `$ rails server` and navigate to `http://localhost:3000/notes` a
 ```json
 []
 ```
+
+### Under the Hood
+
+It's might be hard to believe but you've just built an API. Let's look at how the client-server communication in more details.
+
+When you navigated to `http://localhost:3000/notes`, your *client* (the browser in this case), issued a `GET` request for the *resources* at `/notes`. Let's issue this request again, but this time, using the command line tool `curl` with a flag for verbose output.
+
+```bash
+$ curl -v http://localhost:3000/notes
+* Adding handle: conn: 0x7f9123804000
+* Adding handle: send: 0
+* Adding handle: recv: 0
+* Curl_addHandleToPipeline: length: 1
+* - Conn 0 (0x7f9123804000) send_pipe: 1, recv_pipe: 0
+* About to connect() to localhost port 3000 (#0)
+*   Trying ::1...
+*   Trying 127.0.0.1...
+* Connected to localhost (127.0.0.1) port 3000 (#0)
+> GET /notes HTTP/1.1
+> User-Agent: curl/7.30.0
+> Host: localhost:3000
+> Accept: */*
+>
+< HTTP/1.1 200 OK
+< X-Frame-Options: SAMEORIGIN
+< X-Xss-Protection: 1; mode=block
+< X-Content-Type-Options: nosniff
+< Content-Type: application/json; charset=utf-8
+< Etag: "d751713988987e9331980363e24189ce"
+< Cache-Control: max-age=0, private, must-revalidate
+< X-Request-Id: 68e8891d-6adf-4dd7-85d7-db888b94bf69
+< X-Runtime: 0.001713
+* Server WEBrick/1.3.1 (Ruby/2.1.2/2014-05-08) is not blacklisted
+< Server: WEBrick/1.3.1 (Ruby/2.1.2/2014-05-08)
+< Date: Sat, 13 Sep 2014 14:36:38 GMT
+< Content-Length: 2
+< Connection: Keep-Alive
+<
+* Connection #0 to host localhost left intact
+[]
+```
+
+Disregard the first part with the "*"s in front. Look at the part with the ">" we see:
+
+```bash
+> GET /notes HTTP/1.1
+> User-Agent: curl/7.30.0
+> Host: localhost:3000
+> Accept: */*
+```
+
+Let's break this down:
+
+* `> GET /notes HTTP/1.1`: HTTP verb, path, HTTP protocol version
+* `> User-Agent: curl/7.30.0`: How the *client* identifies itself to the server. `cURL` is the command line client we used to make the request. When you use a browser like Chrome, Safari or Firefox, they will each identify themselves as those user agents.
+* `> Host: localhost:3000`: This is the address of the server we're sending the request to. In this case, `localhost` means our own computer and the `:3000` part is the port our API is running under.
+* `> Accept: */*`: Tells the server that we will accept a `response` of any type. More on that later.
