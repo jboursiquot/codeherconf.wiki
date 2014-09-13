@@ -1,4 +1,4 @@
-You should have Ruby, Rails, Bundler and Git installed after this setup. 
+You should have Ruby, Rails, Bundler and Git installed after this setup. You are expected to have some familiarity with the command line.
 
 You can use Rails Installer to get all of those components installed as part of one package or you can install them individually.
 
