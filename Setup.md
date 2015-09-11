@@ -15,7 +15,7 @@ You should have Ruby, Rails, Bundler and Git installed after this setup. You are
 ### Using Rails Installer
 You can use Rails Installer to get all of those components installed as part of one package or you can install them individually.
 
-* Head over to http://railsinstaller.org and download the appropriate package for your OS
+* Head over to http://railsinstaller.org and download the appropriate package for your Operating System.
 
 ### Test Your Setup
 
