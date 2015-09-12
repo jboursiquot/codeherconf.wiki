@@ -22,7 +22,7 @@ $ rails-api new notes
 Once the application have been generated and all the gem dependencies have been downloaded and installed, list out the contents of the `notes` folder which should look something like this:
 
 ```bash
-$ s -l
+$ ls -l
 total 40
 -rw-r--r--   1 jboursiquot  101845262   464 Sep 11 22:36 Gemfile
 -rw-r--r--   1 jboursiquot  101845262  2712 Sep 11 22:36 Gemfile.lock
