@@ -82,7 +82,7 @@ Return to your `config/routes.rb` and remove the `resources :notes` line you add
 On the command line:
 
 ```bash
-$ rails-api generate scaffold notes
+$ rails-api generate scaffold notes title body
 ```
 
 You should see something like the following:
@@ -221,60 +221,12 @@ And finally, `the response body`:
 
 We'll continue using `curl` on the command line to interact with our API but at this point you could potentially create a graphical interface using web technology (HTML/CSS/JS), mobile SDKs (iOS, Android, Windows Mobile, etc) or anything that can talk `HTTP`.
 
-Before we do however, we need to make some changes to our `NotesController` for it to allow the submission of certain fields we want to process. Open up `app/controllers/notes_controller.rb` in your favorite editor and update the following methods:
-
-From:
+Before we do however, we need to make some changes to our `NotesController` for it to allow the submission of certain fields we want to process. Open up `app/controllers/notes_controller.rb` in your favorite editor and update the `note_params` method to the following:
 
 ```ruby
-  def create
-    @note = Note.new(params)
-    ...
-  end
-```
-
-To:
-
-```ruby
-  def create
-    @note = Note.new(note_params)
-    ...
-  end
-```
-
-From:
-
-```ruby
-  def update
-    @note = Note.find(params[:id])
-    if @note.update(params[:note])
-      head :no_content
-    else
-      render json: @note.errors, status: :unprocessable_entity
-    end
-  end
-```
-
-To: 
-
-```ruby
-  def update
-    @note = Note.find(params[:id])
-
-    if @note.update(note_params)
-      head :no_content
-    else
-      render json: @note.errors, status: :unprocessable_entity
-    end
-  end
-```
-
-Lastly, add the following keyword and method to the `NoteController` class:
-
-```ruby
-  private
 
   def note_params
-    params.require(:note).permit(:title, :age)
+    params.permit(:title, :body)
   end
 ```
 
@@ -289,7 +241,7 @@ Now we're ready to make use of our API.
 #### Creating a note
 
 ```bash
-$ curl -i -X POST -d "note[title]=Bing is cool but...&note[body]=I still prefer Google" localhost:3000/notes
+$ curl -i -X POST -d "title=Bing is cool but...&body=I still prefer Google" localhost:3000/notes
 
 HTTP/1.1 201 Created
 X-Frame-Options: SAMEORIGIN
@@ -314,7 +266,7 @@ Note the response status code of `201 Created` and the JSON response body.
 #### Create another note
 
 ```bash
-$ curl -i -X POST -d "note[title]=Code(Her) Conference Rocks&note[body]=OMG\! So much fun\!" localhost:3000/notes
+$ curl -i -X POST -d "title=Code(Her) Conference Rocks&body=OMG\! So much fun\!" localhost:3000/notes
 
 HTTP/1.1 201 Created
 X-Frame-Options: SAMEORIGIN
@@ -359,7 +311,7 @@ Connection: Keep-Alive
 #### Update an existing note
 
 ```bash
-$ curl -i -X PATCH -d "note[title]=Google is cool but...&note[body]=I now use Bing" localhost:3000/notes/13
+$ curl -i -X PATCH -d "title=Google is cool but...&body=I now use Bing" localhost:3000/notes/13
 HTTP/1.1 204 No Content
 X-Frame-Options: SAMEORIGIN
 X-Xss-Protection: 1; mode=block
