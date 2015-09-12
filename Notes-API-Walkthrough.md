@@ -22,8 +22,22 @@ $ rails-api new notes
 Once the application have been generated and all the gem dependencies have been downloaded and installed, list out the contents of the `notes` folder which should look something like this:
 
 ```bash
-$ ls 
-Gemfile      Gemfile.lock README.rdoc  Rakefile     app          bin          config       config.ru    db           lib          log          public
+$ s -l
+total 40
+-rw-r--r--   1 jboursiquot  101845262   464 Sep 11 22:36 Gemfile
+-rw-r--r--   1 jboursiquot  101845262  2712 Sep 11 22:36 Gemfile.lock
+-rw-r--r--   1 jboursiquot  101845262   478 Sep 11 22:34 README.rdoc
+-rw-r--r--   1 jboursiquot  101845262   249 Sep 11 22:34 Rakefile
+drwxr-xr-x   6 jboursiquot  101845262   204 Sep 11 22:34 app
+drwxr-xr-x   7 jboursiquot  101845262   238 Sep 11 22:34 bin
+drwxr-xr-x  11 jboursiquot  101845262   374 Sep 11 22:34 config
+-rw-r--r--   1 jboursiquot  101845262   153 Sep 11 22:34 config.ru
+drwxr-xr-x   4 jboursiquot  101845262   136 Sep 11 22:35 db
+drwxr-xr-x   4 jboursiquot  101845262   136 Sep 11 22:34 lib
+drwxr-xr-x   4 jboursiquot  101845262   136 Sep 11 22:35 log
+drwxr-xr-x   7 jboursiquot  101845262   238 Sep 11 22:34 public
+drwxr-xr-x   9 jboursiquot  101845262   306 Sep 11 22:34 test
+drwxr-xr-x   6 jboursiquot  101845262   204 Sep 11 22:35 tmp
 ```
 
 > If you're familiar with Rails or any modern server side MVC framework, you might notice the absence of the `app/views` folder. This is because an API application always returns raw data to its consumers. It is the job of the consumer to render the data in a meaningful way to the end user.
